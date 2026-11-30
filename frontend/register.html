@@ -1,0 +1,80 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Register - FlowSuite</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <main class="auth-page">
+      <section class="auth-panel">
+        <div class="auth-card">
+          <a class="brand" href="index.html"
+            ><span class="brand-mark">F</span>FlowSuite</a
+          >
+          <h1>Create your workspace</h1>
+          <p style="color: var(--muted)">
+            Start with a free organization account.
+          </p>
+          <div id="alert"></div>
+          <form id="registerForm">
+            <div class="field">
+              <label>Full name</label><input name="fullName" required />
+            </div>
+            <div class="field">
+              <label>Work email</label
+              ><input name="email" type="email" required />
+            </div>
+            <div class="field">
+              <label>Organization name</label
+              ><input name="organizationName" required />
+            </div>
+            <div class="field">
+              <label>Password</label
+              ><input name="password" type="password" minlength="8" required />
+            </div>
+            <div class="field">
+              <label>Confirm password</label
+              ><input
+                name="confirmPassword"
+                type="password"
+                minlength="8"
+                required
+              />
+            </div>
+            <button class="btn btn-primary" style="width: 100%">
+              Create workspace
+            </button>
+          </form>
+          <p style="text-align: center; color: var(--muted)">
+            Already have an account?
+            <a style="color: var(--blue); font-weight: 700" href="login.html"
+              >Sign in</a
+            >
+          </p>
+        </div>
+      </section>
+      <aside class="auth-aside">
+        <div class="eyebrow" style="color: #93b4ff">
+          Built for growing teams
+        </div>
+        <h2>One secure workspace for the whole organization.</h2>
+      </aside>
+    </main>
+    <script src="js/app.js"></script>
+    <script>
+      document.getElementById("registerForm").onsubmit = async (e) => {
+        e.preventDefault();
+        try {
+          await FlowSuite.registerSubmit(e.target);
+        } catch (x) {
+          document.getElementById("alert").innerHTML =
+            '<div class="alert alert-error">' +
+            FlowSuite.esc(x.message) +
+            "</div>";
+        }
+      };
+    </script>
+  </body>
+</html>

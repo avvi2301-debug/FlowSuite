@@ -1,0 +1,56 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Contact - FlowSuite</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <header class="public-header">
+      <div class="container nav">
+        <a class="brand" href="index.html"
+          ><span class="brand-mark">F</span>FlowSuite</a
+        >
+        <nav class="nav-links">
+          <a href="index.html">Home</a><a href="pricing.html">Pricing</a
+          ><a href="features.html">Features</a><a href="about.html">About</a
+          ><a href="contact.html">Contact</a>
+        </nav>
+        <div class="nav-actions">
+          <a class="btn btn-outline" href="login.html">Sign in</a
+          ><a class="btn btn-primary" href="register.html">Get started</a>
+        </div>
+      </div>
+    </header>
+    <section class="section">
+      <div class="container" style="max-width: 620px">
+        <div class="section-header">
+          <div class="eyebrow">Contact</div>
+          <h2>How can we help?</h2>
+        </div>
+        <form id="contactForm">
+          <div class="field">
+            <label>Name</label><input name="name" required />
+          </div>
+          <div class="field">
+            <label>Email</label><input name="email" type="email" required />
+          </div>
+          <div class="field">
+            <label>Message</label
+            ><textarea name="message" rows="5" required></textarea>
+          </div>
+          <button class="btn btn-primary">Send message</button>
+        </form>
+      </div>
+    </section>
+    <script>
+      document.getElementById("contactForm").onsubmit = (e) => {
+        e.preventDefault;
+        alert(
+          "Thank you. This demonstration form has captured no external data.",
+        );
+      };
+    </script>
+  </body>
+</html>

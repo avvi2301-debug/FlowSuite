@@ -1,0 +1,92 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Customers - FlowSuite</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <div class="modal-backdrop" id="modal">
+      <div class="modal">
+        <div class="modal-head">
+          <h2>New customer</h2>
+          <button class="icon-button" onclick="closeModal()">×</button>
+        </div>
+        <form id="customerForm">
+          <div class="field">
+            <label>Name</label><input name="name" required />
+          </div>
+          <div class="field">
+            <label>Company</label><input name="companyName" />
+          </div>
+          <div class="field">
+            <label>Email</label><input name="email" type="email" />
+          </div>
+          <div class="field"><label>Phone</label><input name="phone" /></div>
+          <button class="btn btn-primary">Save customer</button>
+        </form>
+      </div>
+    </div>
+    <script src="js/app.js"></script>
+    <script src="js/crud.js"></script>
+    <script>
+      async function render() {
+        let rows = await FlowSuite.api("/customers");
+        document.getElementById("app").innerHTML = shell(
+          "Customers",
+          '<div class="toolbar"><input class="search field" id="search" placeholder="Search customers"><button class="btn btn-primary" id="addBtn">Add customer</button></div><div class="card"><div class="table-wrap"><table class="table"><thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Phone</th><th>Actions</th></tr></thead><tbody>' +
+            rows
+              .map(
+                (c) =>
+                  `<tr><td><strong>${FlowSuite.esc(c.name)}</strong></td><td>${FlowSuite.esc(c.companyName || "—")}</td><td>${FlowSuite.esc(c.email || "—")}</td><td>${FlowSuite.esc(c.phone || "—")}</td><td><button class="btn btn-outline" onclick="deleteCustomer(${c.id})">Delete</button></td></tr>`,
+              )
+              .join("") +
+            "</tbody></table></div></div>",
+          "customers",
+        );
+        document.getElementById("addBtn").onclick = () =>
+          document.getElementById("modal").classList.add("open");
+        document.getElementById("search").oninput = (e) => {
+          let q = e.target.value.toLowerCase();
+          document
+            .querySelectorAll("#app tbody tr")
+            .forEach(
+              (tr) => (tr.hidden = !tr.textContent.toLowerCase().includes(q)),
+            );
+        };
+      }
+      function closeModal() {
+        document.getElementById("modal").classList.remove("open");
+      }
+      async function deleteCustomer(id) {
+        if (confirmDelete("customer")) {
+          await FlowSuite.api("/customers/" + id, { method: "DELETE" });
+          render();
+        }
+      }
+      document.getElementById("customerForm").onsubmit = async (e) => {
+        e.preventDefault();
+        let f = e.target,
+          b = {
+            name: f.name.value,
+            companyName: f.companyName.value,
+            email: f.email.value,
+            phone: f.phone.value,
+          };
+        try {
+          await FlowSuite.api("/customers", {
+            method: "POST",
+            body: JSON.stringify(b),
+          });
+          closeModal();
+          render();
+        } catch (x) {
+          alert(x.message);
+        }
+      };
+      render().catch((e) => alert(e.message));
+    </script>
+  </body>
+</html>

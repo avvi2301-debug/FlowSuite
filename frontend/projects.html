@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Projects - FlowSuite</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <div class="modal-backdrop" id="modal">
+      <div class="modal">
+        <div class="modal-head">
+          <h2 id="modalTitle">Create project</h2>
+          <button class="icon-button" type="button" onclick="closeModal()">
+            ×
+          </button>
+        </div>
+        <form id="projectForm">
+          <input type="hidden" name="id" />
+          <div class="field">
+            <label for="projectName">Project name</label>
+            <input id="projectName" name="name" required />
+          </div>
+          <div class="field">
+            <label for="projectDescription">Description</label>
+            <textarea id="projectDescription" name="description"></textarea>
+          </div>
+          <div class="field">
+            <label for="projectStatus">Status</label>
+            <select id="projectStatus" name="status">
+              <option>Planning</option>
+              <option>In Progress</option>
+              <option>Completed</option>
+              <option>On Hold</option>
+              <option>Archived</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="projectDueDate">Due date</label>
+            <input id="projectDueDate" name="dueDate" type="date" />
+          </div>
+          <div id="projectError" class="alert alert-error" hidden></div>
+          <button class="btn btn-primary" type="submit">Save project</button>
+        </form>
+      </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/crud.js"></script>
+    <script>
+      async function renderProjects() {
+        try {
+          const projects = await FlowSuite.api("/projects");
+          const rows = projects
+            .map(
+              (project) => `
+          <tr>
+            <td>
+              <strong>${FlowSuite.esc(project.name)}</strong>
+              <br>
+              <small style="color:var(--muted)">
+                ${FlowSuite.esc(project.description || "")}
+              </small>
+            </td>
+            <td><span class="badge">${FlowSuite.esc(project.status)}</span></td>
+            <td>${FlowSuite.esc(project.priority)}</td>
+            <td>
+              <div class="progress-track">
+                <div class="progress-bar" style="width:${project.progress || 0}%"></div>
+              </div>
+            </td>
+            <td>
+              <button class="btn btn-outline" type="button" data-action="edit" data-id="${project.id}">
+                Edit
+              </button>
+              <button class="btn btn-outline" type="button" data-action="delete" data-id="${project.id}">
+                Delete
+              </button>
+            </td>
+          </tr>
+        `,
+            )
+            .join("");
+
+          document.getElementById("app").innerHTML = shell(
+            "Projects",
+            `<div class="toolbar">
+            <input class="search field" id="search" placeholder="Search projects" aria-label="Search projects">
+            <button class="btn btn-primary" id="addBtn" type="button">New project</button>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Project</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Progress</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="projectRows">${rows}</tbody>
+              </table>
+            </div>
+          </div>`,
+            "projects",
+          );
+
+          window.projects = projects;
+          document
+            .getElementById("addBtn")
+            .addEventListener("click", openCreateModal);
+          document
+            .getElementById("search")
+            .addEventListener("input", filterRows);
+          document
+            .getElementById("projectRows")
+            .addEventListener("click", handleProjectAction);
+        } catch (error) {
+          showPageError(error);
+        }
+      }
+
+      function filterRows(event) {
+        const query = event.target.value.toLowerCase();
+        document.querySelectorAll("#projectRows tr").forEach((row) => {
+          row.hidden = !row.textContent.toLowerCase().includes(query);
+        });
+      }
+
+      function openCreateModal() {
+        const form = document.getElementById("projectForm");
+        form.reset();
+        form.id.value = "";
+        document.getElementById("modalTitle").textContent = "Create project";
+        document.getElementById("projectError").hidden = true;
+        document.getElementById("modal").classList.add("open");
+      }
+
+      function openEditModal(projectId) {
+        const project = window.projects.find((item) => item.id === projectId);
+        if (!project) {
+          return;
+        }
+        const form = document.getElementById("projectForm");
+        form.id.value = project.id;
+        form.name.value = project.name || "";
+        form.description.value = project.description || "";
+        form.status.value = project.status || "Planning";
+        form.dueDate.value = project.dueDate || "";
+        document.getElementById("modalTitle").textContent = "Edit project";
+        document.getElementById("projectError").hidden = true;
+        document.getElementById("modal").classList.add("open");
+      }
+
+      function closeModal() {
+        document.getElementById("modal").classList.remove("open");
+      }
+
+      function handleProjectAction(event) {
+        const button = event.target.closest("button[data-action]");
+        if (!button) {
+          return;
+        }
+        const projectId = Number(button.dataset.id);
+        if (button.dataset.action === "edit") {
+          openEditModal(projectId);
+        }
+        if (button.dataset.action === "delete") {
+          deleteProject(projectId);
+        }
+      }
+
+      async function deleteProject(projectId) {
+        if (!confirmDelete("project")) {
+          return;
+        }
+        try {
+          await FlowSuite.api("/projects/" + projectId, { method: "DELETE" });
+          await renderProjects();
+        } catch (error) {
+          alert(error.message);
+        }
+      }
+
+      document
+        .getElementById("projectForm")
+        .addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const form = event.target;
+          const body = {
+            name: form.name.value,
+            description: form.description.value,
+            status: form.status.value,
+            dueDate: form.dueDate.value,
+            progress: 0,
+            priority: "Medium",
+          };
+          try {
+            const path = form.id.value
+              ? "/projects/" + form.id.value
+              : "/projects";
+            const method = form.id.value ? "PUT" : "POST";
+            await FlowSuite.api(path, {
+              method,
+              body: JSON.stringify(body),
+            });
+            closeModal();
+            await renderProjects();
+          } catch (error) {
+            const errorElement = document.getElementById("projectError");
+            errorElement.textContent = error.message;
+            errorElement.hidden = false;
+          }
+        });
+
+      function showPageError(error) {
+        document.getElementById("app").innerHTML = shell(
+          "Projects",
+          `<div class="alert alert-error">${FlowSuite.esc(error.message)}</div>`,
+          "projects",
+        );
+      }
+
+      renderProjects();
+    </script>
+  </body>
+</html>

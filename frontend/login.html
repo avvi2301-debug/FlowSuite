@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Login - FlowSuite</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <main class="auth-page">
+      <section class="auth-panel">
+        <div class="auth-card">
+          <a class="brand" href="index.html"
+            ><span class="brand-mark">F</span>FlowSuite</a
+          >
+          <h1>Welcome back</h1>
+          <p style="color: var(--muted)">Sign in to your workspace.</p>
+          <div id="alert"></div>
+          <form id="loginForm">
+            <div class="field">
+              <label>Email</label><input name="email" type="email" required />
+            </div>
+            <div class="field">
+              <label>Password</label
+              ><input name="password" type="password" required />
+            </div>
+            <button class="btn btn-primary" style="width: 100%">Sign in</button>
+          </form>
+          <p style="text-align: center; color: var(--muted); margin-top: 18px">
+            New to FlowSuite?
+            <a style="color: var(--blue); font-weight: 700" href="register.html"
+              >Create account</a
+            >
+          </p>
+        </div>
+      </section>
+      <aside class="auth-aside">
+        <div class="eyebrow" style="color: #93b4ff">FlowSuite workspace</div>
+        <h2>Keep every team, task and customer moving.</h2>
+      </aside>
+    </main>
+    <script src="js/app.js"></script>
+    <script>
+      document.getElementById("loginForm").onsubmit = async (e) => {
+        e.preventDefault();
+        try {
+          await FlowSuite.loginSubmit(e.target);
+        } catch (x) {
+          document.getElementById("alert").innerHTML =
+            '<div class="alert alert-error">' +
+            FlowSuite.esc(x.message) +
+            "</div>";
+        }
+      };
+    </script>
+  </body>
+</html>

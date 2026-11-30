@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Dashboard - FlowSuite</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="dashboard.html"
+          ><span class="brand-mark" style="background: #fff; color: var(--navy)"
+            >F</span
+          >FlowSuite</a
+        >
+        <nav class="side-nav">
+          <a class="side-link active" href="dashboard.html">▦ Dashboard</a
+          ><a class="side-link" href="employees.html">♙ Employees</a
+          ><a class="side-link" href="projects.html">▣ Projects</a
+          ><a class="side-link" href="tasks.html">✓ Tasks</a
+          ><a class="side-link" href="customers.html">♚ Customers</a
+          ><a class="side-link" href="billing.html">$ Subscription</a
+          ><a class="side-link" href="settings.html">⚙ Settings</a
+          ><a
+            class="side-link"
+            href="#"
+            onclick="
+              FlowSuite.logout();
+              return false;
+            "
+            >↪ Logout</a
+          >
+        </nav>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <button
+            class="btn btn-outline mobile-menu"
+            onclick="
+              document.getElementById('sidebar').classList.toggle('open')
+            "
+          >
+            ☰
+          </button>
+          <div><strong id="orgName">Workspace</strong></div>
+          <div class="topbar-user">
+            <div class="avatar" id="avatar">U</div>
+            <div>
+              <strong id="userName">User</strong>
+              <div id="userRole" style="color: var(--muted); font-size: 12px">
+                OWNER
+              </div>
+            </div>
+          </div>
+        </header>
+        <section class="content">
+          <div class="page-head">
+            <div>
+              <h1>Dashboard</h1>
+              <p style="color: var(--muted)">Your organization at a glance</p>
+            </div>
+          </div>
+          <div class="stats-grid" id="stats">
+            <div class="stat-card">
+              <div class="stat-label">Loading</div>
+              <div class="stat-value">—</div>
+            </div>
+          </div>
+          <div class="chart-grid">
+            <div class="card">
+              <div class="card-head">
+                <strong>Monthly project activity</strong>
+              </div>
+              <div class="card-body">
+                <div class="bar-chart" id="chart">
+                  <div class="bar" style="height: 35%"><span>Jan</span></div>
+                  <div class="bar" style="height: 48%"><span>Feb</span></div>
+                  <div class="bar" style="height: 42%"><span>Mar</span></div>
+                  <div class="bar" style="height: 62%"><span>Apr</span></div>
+                  <div class="bar" style="height: 57%"><span>May</span></div>
+                  <div class="bar" style="height: 74%"><span>Jun</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><strong>Current plan</strong></div>
+              <div class="card-body" id="planInfo">Loading…</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="js/app.js"></script>
+    <script>
+      const u = JSON.parse(localStorage.getItem("flowsuite_user") || "{}");
+      document.getElementById("userName").textContent = u.fullName || "User";
+      document.getElementById("avatar").textContent = (
+        u.fullName || "U"
+      ).charAt(0);
+      document.getElementById("userRole").textContent = u.role || "MEMBER";
+      document.getElementById("orgName").textContent =
+        u.organizationName || "Workspace";
+      FlowSuite.api("/dashboard")
+        .then((d) => {
+          document.getElementById("stats").innerHTML = [
+            "Employees",
+            "Projects",
+            "Customers",
+            "Tasks",
+            "Pending tasks",
+            "Completed tasks",
+            "Active projects",
+          ]
+            .map(
+              (n, i) =>
+                '<div class="stat-card"><div class="stat-label">' +
+                n +
+                '</div><div class="stat-value">' +
+                [
+                  d.employees,
+                  d.projects,
+                  d.customers,
+                  d.tasks,
+                  d.pendingTasks,
+                  d.completedTasks,
+                  d.activeProjects,
+                ][i] +
+                "</div></div>",
+            )
+            .join("");
+          document.getElementById("planInfo").innerHTML =
+            "<h2>" +
+            FlowSuite.esc(d.plan.name) +
+            "</h2><p>₹" +
+            FlowSuite.esc(d.plan.price) +
+            '/month</p><p><span class="badge badge-green">' +
+            FlowSuite.esc(d.plan.status) +
+            "</span></p>";
+        })
+        .catch((e) => alert(e.message));
+    </script>
+  </body>
+</html>

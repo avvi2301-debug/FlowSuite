@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Settings - FlowSuite</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <script src="js/app.js"></script>
+    <script src="js/crud.js"></script>
+    <script>
+      FlowSuite.api("/organization")
+        .then((o) => {
+          document.getElementById("app").innerHTML = shell(
+            "Organization settings",
+            '<div class="card" style="max-width:620px"><div class="card-head"><strong>Organization profile</strong></div><div class="card-body"><form id="orgForm"><div class="field"><label>Organization name</label><input name="name" value="' +
+              FlowSuite.esc(o.name) +
+              '" required></div><div class="field"><label>Slug</label><input value="' +
+              FlowSuite.esc(o.slug) +
+              '" disabled></div><div class="field"><label>Status</label><input value="' +
+              FlowSuite.esc(o.status) +
+              '" disabled></div><button class="btn btn-primary">Save changes</button></form></div></div>',
+            "settings",
+          );
+          document.getElementById("orgForm").onsubmit = async (e) => {
+            e.preventDefault();
+            try {
+              await FlowSuite.api("/organization", {
+                method: "PUT",
+                body: JSON.stringify({ name: e.target.name.value }),
+              });
+              alert("Organization updated");
+            } catch (x) {
+              alert(x.message);
+            }
+          };
+        })
+        .catch((e) => alert(e.message));
+    </script>
+  </body>
+</html>
